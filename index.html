@@ -1,0 +1,3317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bookflow — Premium eBooks for the Modern Reader</title>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --page-base: #F0F2F8;
+      --surface-1: #ECEEF6;
+      --surface-2: #E6E9F4;
+      --dark-bg: #1C1E2E;
+      
+      --glass-light: rgba(255, 255, 255, 0.55);
+      --glass-mid: rgba(255, 255, 255, 0.35);
+      --glass-dark: rgba(28, 30, 46, 0.45);
+      --glass-border: rgba(255, 255, 255, 0.50);
+      --glass-shadow: rgba(100, 110, 160, 0.18);
+      
+      --primary: #3D6EE8;
+      --secondary: #5B4FD4;
+      --tertiary: #2ABFBF;
+      --warm: #E8900A;
+      --danger: #E84F4F;
+      --success: #4CAF82;
+      
+      --text-primary: #1A1C2E;
+      --text-secondary: #4A4D6E;
+      --text-tertiary: #7A7EA8;
+      --text-inverse: #F0F2F8;
+      --text-accent: #3D6EE8;
+      
+      --blur-sm: blur(8px);
+      --blur-md: blur(16px);
+      --blur-lg: blur(20px);
+      --blur-xl: blur(24px);
+      
+      --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1.00);
+      --ease-smooth: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      --ease-sharp: cubic-bezier(0.55, 0.00, 1.00, 0.45);
+      --ease-elastic: cubic-bezier(0.68, -0.55, 0.27, 1.55);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Manrope', -apple-system, sans-serif;
+      background: var(--page-base);
+      color: var(--text-primary);
+      overflow-x: hidden;
+    }
+
+    #skipLink {
+      position: absolute; top: -40px; left: 0;
+      background: var(--primary); color: white;
+      padding: 8px 16px; z-index: 9999; border-radius: 0 0 8px 0;
+    }
+    #skipLink:focus { top: 0; }
+
+    .bg-blobs {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      overflow: hidden;
+    }
+    .blob {
+      position: absolute; border-radius: 50%;
+      filter: blur(56px); opacity: 0.45;
+      animation: blobFloat 16s ease-in-out infinite;
+    }
+    .blob-1 {
+      width: 600px; height: 600px;
+      background: linear-gradient(135deg, #B8C8FF, #D4B8FF);
+      top: -150px; right: -100px;
+      animation-delay: 0s;
+    }
+    .blob-2 {
+      width: 500px; height: 500px;
+      background: linear-gradient(135deg, #B8E8E8, #C8F0D8);
+      top: 40%; left: -80px;
+      animation-delay: 4s;
+    }
+    .blob-3 {
+      width: 450px; height: 450px;
+      background: linear-gradient(135deg, #FFD4B8, #FFB8D4);
+      bottom: -100px; right: 10%;
+      animation-delay: 8s;
+    }
+    .blob-4 {
+      width: 520px; height: 520px;
+      background: linear-gradient(135deg, #D4E8FF, #B8CCFF);
+      bottom: 10%; right: -120px;
+      animation-delay: 12s;
+    }
+
+    @keyframes blobFloat {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      33% { transform: translate(40px, -50px) scale(1.08); }
+      66% { transform: translate(-30px, 40px) scale(0.96); }
+    }
+
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 16px 48px;
+      background: transparent;
+      backdrop-filter: none;
+      transition: all 280ms var(--ease-smooth);
+      border-bottom: 1px solid transparent;
+    }
+
+    nav.scrolled {
+      background: rgba(240, 242, 248, 0.85);
+      backdrop-filter: var(--blur-lg);
+      border-bottom-color: rgba(255, 255, 255, 0.50);
+      box-shadow: 0 8px 24px var(--glass-shadow);
+    }
+
+    .nav-logo {
+      font-size: 20px; font-weight: 800; letter-spacing: -1px;
+      background: linear-gradient(135deg, var(--primary), var(--secondary), var(--tertiary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .nav-links {
+      display: flex; gap: 48px; list-style: none;
+    }
+
+    .nav-links a {
+      text-decoration: none; color: var(--text-secondary);
+      font-size: 15px; font-weight: 500;
+      position: relative; transition: color 280ms var(--ease-smooth);
+    }
+
+    .nav-links a::after {
+      content: ''; position: absolute; bottom: -4px; left: 0;
+      width: 0%; height: 2px; background: var(--primary);
+      transition: width 280ms var(--ease-smooth);
+      transform-origin: left;
+    }
+
+    .nav-links a:hover { color: var(--primary); }
+    .nav-links a:hover::after { width: 100%; }
+
+    .nav-actions {
+      display: flex; gap: 16px; align-items: center;
+    }
+
+    .search-btn, .cart-btn, .signin-btn {
+      background: transparent; border: none; cursor: pointer;
+      font-size: 18px; color: var(--text-secondary);
+      transition: all 160ms var(--ease-smooth);
+    }
+
+    .search-btn:hover, .cart-btn:hover { 
+      color: var(--primary); transform: scale(1.08); 
+    }
+
+    .cart-badge {
+      position: absolute; top: -8px; right: -8px;
+      background: var(--danger); color: white;
+      width: 20px; height: 20px; border-radius: 50%;
+      font-size: 11px; font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+      animation: badgePulse 600ms var(--ease-elastic);
+    }
+
+    .signin-btn {
+      padding: 10px 24px; border-radius: 50px;
+      background: var(--glass-light); backdrop-filter: var(--blur-md);
+      border: 1px solid var(--glass-border);
+      color: var(--text-primary); font-weight: 600; font-size: 15px;
+      box-shadow: 0 2px 8px var(--glass-shadow);
+    }
+
+    .signin-btn:hover {
+      background: rgba(255, 255, 255, 0.7);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px var(--glass-shadow);
+    }
+
+    @keyframes badgePulse {
+      0% { transform: scale(0.8); }
+      50% { transform: scale(1.15); }
+      100% { transform: scale(1); }
+    }
+
+    @media (max-width: 768px) {
+      nav { padding: 12px 20px; }
+      .nav-links { display: none; }
+      .nav-actions { gap: 12px; }
+    }
+
+    .hero {
+      position: relative; z-index: 1;
+      min-height: 100vh; display: flex; align-items: center;
+      padding: 140px 48px 100px;
+      background: var(--dark-bg);
+      overflow: hidden;
+    }
+
+    .hero-inner {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 80px;
+      width: 100%; max-width: 1280px; margin: 0 auto;
+      align-items: center;
+    }
+
+    .hero-content h1 {
+      font-size: 72px; font-weight: 800; line-height: 1.15;
+      letter-spacing: -0.04em;
+      background: linear-gradient(90deg, var(--primary), var(--secondary), var(--tertiary), var(--warm));
+      background-size: 300% 100%;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: gradientShift 8s ease infinite;
+      margin-bottom: 24px;
+    }
+
+    @keyframes gradientShift {
+      0%, 100% { background-position: 0% center; }
+      50% { background-position: 100% center; }
+    }
+
+    .hero-content p {
+      font-size: 17px; line-height: 1.7;
+      color: var(--text-tertiary);
+      margin-bottom: 40px;
+      max-width: 480px;
+    }
+
+    .split-parent {
+      display: block;
+      overflow: hidden;
+      white-space: normal;
+      word-break: break-word;
+    }
+
+    .split-char,
+    .split-word {
+      display: inline-block;
+      will-change: transform, opacity;
+    }
+
+    .hero-actions {
+      display: flex; gap: 16px; opacity: 0;
+      animation: fadeSlideUp 900ms var(--ease-smooth) 0.3s forwards;
+    }
+
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 14px 32px; border-radius: 50px;
+      font-size: 15px; font-weight: 600;
+      border: none; cursor: pointer;
+      transition: all 280ms var(--ease-smooth);
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background: var(--primary); color: white;
+      box-shadow: 0 8px 24px rgba(61, 110, 232, 0.35);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-3px) scale(1.03);
+      box-shadow: 0 16px 48px rgba(61, 110, 232, 0.45);
+    }
+
+    .btn-ghost {
+      background: var(--glass-light); backdrop-filter: var(--blur-md);
+      border: 1px solid var(--glass-border);
+      color: var(--text-primary);
+      box-shadow: 0 2px 8px var(--glass-shadow);
+    }
+
+    .btn-ghost:hover {
+      background: rgba(255, 255, 255, 0.7);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px var(--glass-shadow);
+    }
+
+    .trust-chips {
+      display: flex; gap: 12px; margin-top: 48px;
+      flex-wrap: wrap;
+      opacity: 0; animation: fadeSlideUp 900ms var(--ease-smooth) 0.4s forwards;
+    }
+
+    .trust-chip {
+      padding: 10px 16px; border-radius: 50px;
+      background: var(--glass-light); backdrop-filter: var(--blur-md);
+      border: 1px solid var(--glass-border);
+      color: var(--text-tertiary); font-size: 13px; font-weight: 500;
+      box-shadow: 0 2px 8px var(--glass-shadow);
+    }
+
+    .hero-visual {
+      position: relative;
+      height: 500px;
+      perspective: 1400px;
+      transform-style: preserve-3d;
+      opacity: 0;
+      animation: fadeSlideUp 900ms var(--ease-smooth) 0.5s forwards;
+    }
+
+    .hero-scene {
+      position: absolute;
+      inset: 0;
+      transform-style: preserve-3d;
+      transition: transform 240ms var(--ease-smooth);
+    }
+
+    .hero-floor-grid {
+      position: absolute;
+      left: 6%;
+      right: 6%;
+      bottom: 6%;
+      height: 42%;
+      border-radius: 20px;
+      transform: rotateX(68deg) translateZ(-80px);
+      transform-origin: center bottom;
+      background-image:
+        linear-gradient(rgba(61, 110, 232, 0.2) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(61, 110, 232, 0.2) 1px, transparent 1px);
+      background-size: 32px 32px;
+      box-shadow: inset 0 -60px 120px rgba(13, 20, 54, 0.45);
+      opacity: 0.75;
+      animation: gridPulse 6s ease-in-out infinite;
+    }
+
+    .book-stack {
+      position: absolute;
+      width: 280px;
+      height: 380px;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%) translateZ(30px);
+      transform-style: preserve-3d;
+      animation: bookFloat 4s ease-in-out infinite;
+    }
+
+    .book {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      border-radius: 12px;
+      box-shadow: 0 24px 60px rgba(61, 110, 232, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 120px; color: white;
+      backdrop-filter: var(--blur-md);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      transform-style: preserve-3d;
+    }
+
+    .book:nth-child(1) {
+      transform: rotateY(-15deg) rotateZ(8deg) translateX(-30px);
+      z-index: 3;
+    }
+
+    .book:nth-child(2) {
+      transform: rotateY(0deg) translateZ(40px);
+      z-index: 4;
+    }
+
+    .book:nth-child(3) {
+      transform: rotateY(15deg) rotateZ(-8deg) translateX(30px);
+      z-index: 3;
+    }
+
+    .book::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 12px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.35), transparent 35%);
+      pointer-events: none;
+    }
+
+    .orbit-ring {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      border-radius: 50%;
+      border: 1.5px solid rgba(137, 179, 255, 0.4);
+      transform-style: preserve-3d;
+      pointer-events: none;
+    }
+
+    .ring-1 {
+      width: 420px;
+      height: 420px;
+      transform: translate(-50%, -50%) rotateX(72deg) rotateZ(0deg) translateZ(-20px);
+      animation: ringSpin 9s linear infinite;
+    }
+
+    .ring-2 {
+      width: 360px;
+      height: 360px;
+      transform: translate(-50%, -50%) rotateY(72deg) rotateZ(0deg) translateZ(-20px);
+      animation: ringSpinReverse 11s linear infinite;
+    }
+
+    .ring-3 {
+      width: 300px;
+      height: 300px;
+      transform: translate(-50%, -50%) rotateX(74deg) rotateY(12deg) rotateZ(0deg) translateZ(35px);
+      border-color: rgba(42, 191, 191, 0.45);
+      animation: ringSpin 13s linear infinite;
+    }
+
+    .glow-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(1px);
+      pointer-events: none;
+    }
+
+    .glow-orb.orb-a {
+      width: 18px;
+      height: 18px;
+      background: #6eb8ff;
+      box-shadow: 0 0 24px #6eb8ff;
+      top: 24%;
+      left: 18%;
+      animation: orbFloatA 4.5s ease-in-out infinite;
+    }
+
+    .glow-orb.orb-b {
+      width: 14px;
+      height: 14px;
+      background: #7ef3d0;
+      box-shadow: 0 0 22px #7ef3d0;
+      top: 68%;
+      right: 20%;
+      animation: orbFloatB 5.2s ease-in-out infinite;
+    }
+
+    .book:hover { animation: none; }
+
+    @keyframes bookFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-20px); }
+    }
+
+    @keyframes ringSpin {
+      from { transform: translate(-50%, -50%) rotateX(72deg) rotateZ(0deg) translateZ(-20px); }
+      to { transform: translate(-50%, -50%) rotateX(72deg) rotateZ(360deg) translateZ(-20px); }
+    }
+
+    @keyframes ringSpinReverse {
+      from { transform: translate(-50%, -50%) rotateY(72deg) rotateZ(360deg) translateZ(-20px); }
+      to { transform: translate(-50%, -50%) rotateY(72deg) rotateZ(0deg) translateZ(-20px); }
+    }
+
+    @keyframes orbFloatA {
+      0%, 100% { transform: translate3d(0, 0, 0); }
+      50% { transform: translate3d(20px, -16px, 24px); }
+    }
+
+    @keyframes orbFloatB {
+      0%, 100% { transform: translate3d(0, 0, 0); }
+      50% { transform: translate3d(-18px, 12px, 26px); }
+    }
+
+    @keyframes gridPulse {
+      0%, 100% { opacity: 0.6; }
+      50% { opacity: 0.9; }
+    }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .hero {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      padding: 140px 48px 100px;
+      background:
+        radial-gradient(circle at 15% 20%, rgba(82, 162, 255, 0.24), transparent 40%),
+        radial-gradient(circle at 80% 22%, rgba(124, 111, 255, 0.24), transparent 42%),
+        radial-gradient(circle at 50% 70%, rgba(42, 191, 191, 0.2), transparent 46%),
+        linear-gradient(145deg, #0c122a 0%, #111a36 44%, #0e132e 100%);
+      overflow: hidden;
+      isolation: isolate;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: -25%;
+      background: conic-gradient(from 0deg, rgba(82, 162, 255, 0.16), rgba(42, 191, 191, 0.16), rgba(124, 111, 255, 0.16), rgba(82, 162, 255, 0.16));
+      filter: blur(84px);
+      z-index: -2;
+      animation: heroNebula 22s linear infinite;
+    }
+
+    .hero::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+      background-size: 42px 42px;
+      opacity: 0.18;
+      mask-image: radial-gradient(circle at 50% 50%, black 40%, transparent 90%);
+      z-index: -1;
+      animation: gridDrift 18s linear infinite;
+      pointer-events: none;
+    }
+
+    .hero-inner {
+      display: grid;
+      grid-template-columns: 1.04fr 0.96fr;
+      gap: 80px;
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+      align-items: center;
+    }
+
+    .hero-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 18px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: #daf2ff;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 0 8px 26px rgba(15, 20, 49, 0.3);
+      backdrop-filter: blur(8px);
+      animation: fadeSlideUp 900ms var(--ease-smooth) 0.08s both;
+    }
+
+    .hero-content h1 {
+      font-family: 'Sora', 'Manrope', sans-serif;
+      font-size: clamp(44px, 6vw, 76px);
+      font-weight: 800;
+      line-height: 1.05;
+      letter-spacing: -0.045em;
+      background: linear-gradient(96deg, #93d8ff 0%, #68ffd5 45%, #ffe2a7 82%, #93d8ff 100%);
+      background-size: 210% 100%;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: none;
+      margin-bottom: 20px;
+      text-wrap: balance;
+      opacity: 1;
+      transform: none;
+    }
+
+    .hero-content p {
+      font-size: 18px;
+      line-height: 1.65;
+      color: rgba(226, 234, 255, 0.78);
+      margin-bottom: 34px;
+      max-width: 520px;
+      opacity: 1;
+      transform: none;
+    }
+
+    .hero .hero-actions,
+    .hero .trust-chips {
+      opacity: 1;
+      transform: none;
+      animation: none;
+    }
+
+    .hero-content .hero-substats {
+      display: flex;
+      gap: 24px;
+      flex-wrap: wrap;
+      margin-top: 22px;
+      margin-bottom: 12px;
+      color: rgba(224, 235, 255, 0.86);
+      font-size: 13px;
+      letter-spacing: 0.02em;
+    }
+
+    .hero-content .hero-substats strong {
+      display: block;
+      font-size: 18px;
+      color: #f7fbff;
+      margin-bottom: 2px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #3f6dff, #2abfbf);
+      color: white;
+      box-shadow: 0 12px 34px rgba(63, 109, 255, 0.4);
+    }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: var(--blur-md);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      color: #f2f7ff;
+      box-shadow: 0 2px 8px rgba(7, 13, 33, 0.4);
+    }
+
+    .btn-ghost:hover {
+      background: rgba(255, 255, 255, 0.2);
+      transform: translateY(-2px);
+      box-shadow: 0 10px 26px rgba(6, 12, 34, 0.42);
+    }
+
+    .trust-chip {
+      padding: 10px 16px;
+      border-radius: 50px;
+      background: rgba(255, 255, 255, 0.11);
+      backdrop-filter: var(--blur-md);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: rgba(227, 239, 255, 0.92);
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(8, 12, 30, 0.24);
+    }
+
+    .hero-visual {
+      position: relative;
+      height: 560px;
+      perspective: 1600px;
+      transform-style: preserve-3d;
+      opacity: 0;
+      animation: fadeSlideUp 900ms var(--ease-smooth) 0.5s forwards;
+    }
+
+    .hero-scene {
+      position: absolute;
+      inset: 0;
+      transform-style: preserve-3d;
+      transition: transform 240ms var(--ease-smooth);
+    }
+
+    .hero-aurora {
+      position: absolute;
+      inset: 8% 10%;
+      border-radius: 50%;
+      background: radial-gradient(circle at 50% 40%, rgba(110, 184, 255, 0.45), rgba(90, 98, 255, 0.2), transparent 72%);
+      filter: blur(8px);
+      transform: translateZ(-120px);
+      animation: auroraPulse 8s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    .hero-ray {
+      position: absolute;
+      width: 320px;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, rgba(153, 221, 255, 0.85), transparent);
+      left: 50%;
+      top: 56%;
+      transform-origin: left center;
+      pointer-events: none;
+      opacity: 0.6;
+    }
+
+    .ray-1 {
+      transform: translate(-50%, -50%) rotate(12deg) translateZ(-20px);
+      animation: raySweep 5s ease-in-out infinite;
+    }
+
+    .ray-2 {
+      transform: translate(-50%, -50%) rotate(-16deg) translateZ(-10px);
+      animation: raySweep 6.2s ease-in-out infinite reverse;
+    }
+
+    .floating-covers {
+      position: absolute;
+      inset: 0;
+      transform-style: preserve-3d;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .cover-card {
+      position: absolute;
+      width: 260px;
+      aspect-ratio: 2/3;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.34);
+      box-shadow: 0 26px 58px rgba(7, 12, 31, 0.5);
+      transform-style: preserve-3d;
+    }
+
+    .cover-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .cover-card::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(6, 10, 30, 0.35), transparent 40%);
+      pointer-events: none;
+    }
+
+    .cover-main {
+      z-index: 4;
+      transform: translateZ(80px);
+      animation: coverMainFloat 5.8s ease-in-out infinite;
+    }
+
+    .cover-left {
+      width: 220px;
+      transform: translateX(-170px) rotateY(20deg) rotateZ(-6deg) translateZ(15px);
+      filter: saturate(0.9);
+      z-index: 3;
+      animation: coverLeftFloat 7s ease-in-out infinite;
+    }
+
+    .cover-right {
+      width: 220px;
+      transform: translateX(170px) rotateY(-20deg) rotateZ(6deg) translateZ(8px);
+      filter: saturate(0.95);
+      z-index: 3;
+      animation: coverRightFloat 7.4s ease-in-out infinite;
+    }
+
+    .reading-orbit {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      border-radius: 50%;
+      border: 1.5px solid rgba(134, 180, 255, 0.38);
+      transform-style: preserve-3d;
+      pointer-events: none;
+    }
+
+    .orbit-1 {
+      width: 460px;
+      height: 460px;
+      transform: translate(-50%, -50%) rotateX(75deg) rotateZ(0deg);
+      animation: orbitSpin 11s linear infinite;
+    }
+
+    .orbit-2 {
+      width: 350px;
+      height: 350px;
+      transform: translate(-50%, -50%) rotateY(72deg) rotateZ(0deg);
+      border-color: rgba(120, 238, 208, 0.35);
+      animation: orbitSpinReverse 13s linear infinite;
+    }
+
+    .quote-bubble {
+      position: absolute;
+      right: 2%;
+      bottom: 16%;
+      padding: 14px 16px;
+      border-radius: 16px;
+      max-width: 210px;
+      font-size: 13px;
+      line-height: 1.45;
+      color: #f8fcff;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.26);
+      box-shadow: 0 12px 32px rgba(7, 12, 28, 0.35);
+      backdrop-filter: blur(10px);
+      transform: translateZ(26px);
+      animation: quoteFloat 4.8s ease-in-out infinite;
+    }
+
+    .quote-bubble strong {
+      display: block;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: rgba(214, 240, 255, 0.92);
+      margin-bottom: 4px;
+    }
+
+    .scroll-indicator {
+      position: absolute;
+      bottom: 40px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      opacity: 0.75;
+      color: rgba(234, 243, 255, 0.75);
+      animation: fadeSlideUp 900ms var(--ease-smooth) 0.6s forwards;
+    }
+
+    .scroll-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #c2e9ff;
+      box-shadow: 0 0 18px rgba(133, 209, 255, 0.8);
+      animation: scrollBounce 1.5s ease-in-out infinite;
+    }
+
+    @keyframes heroNebula {
+      0% { transform: rotate(0deg) scale(1); }
+      50% { transform: rotate(180deg) scale(1.14); }
+      100% { transform: rotate(360deg) scale(1); }
+    }
+
+    @keyframes gridDrift {
+      0% { transform: translate3d(0, 0, 0); }
+      50% { transform: translate3d(-10px, -18px, 0); }
+      100% { transform: translate3d(0, 0, 0); }
+    }
+
+    @keyframes auroraPulse {
+      0%, 100% { opacity: 0.68; transform: translateZ(-120px) scale(1); }
+      50% { opacity: 1; transform: translateZ(-120px) scale(1.08); }
+    }
+
+    @keyframes raySweep {
+      0%, 100% { opacity: 0.3; transform: translate(-50%, -50%) rotate(12deg) translateZ(-20px) scaleX(0.8); }
+      50% { opacity: 0.78; transform: translate(-50%, -50%) rotate(12deg) translateZ(-20px) scaleX(1.12); }
+    }
+
+    @keyframes coverMainFloat {
+      0%, 100% { transform: translateZ(80px) translateY(0px) rotateZ(0deg); }
+      50% { transform: translateZ(80px) translateY(-16px) rotateZ(-1deg); }
+    }
+
+    @keyframes coverLeftFloat {
+      0%, 100% { transform: translateX(-170px) rotateY(20deg) rotateZ(-6deg) translateZ(15px) translateY(0); }
+      50% { transform: translateX(-176px) rotateY(20deg) rotateZ(-6deg) translateZ(15px) translateY(-12px); }
+    }
+
+    @keyframes coverRightFloat {
+      0%, 100% { transform: translateX(170px) rotateY(-20deg) rotateZ(6deg) translateZ(8px) translateY(0); }
+      50% { transform: translateX(176px) rotateY(-20deg) rotateZ(6deg) translateZ(8px) translateY(-13px); }
+    }
+
+    @keyframes orbitSpin {
+      from { transform: translate(-50%, -50%) rotateX(75deg) rotateZ(0deg); }
+      to { transform: translate(-50%, -50%) rotateX(75deg) rotateZ(360deg); }
+    }
+
+    @keyframes orbitSpinReverse {
+      from { transform: translate(-50%, -50%) rotateY(72deg) rotateZ(360deg); }
+      to { transform: translate(-50%, -50%) rotateY(72deg) rotateZ(0deg); }
+    }
+
+    @keyframes quoteFloat {
+      0%, 100% { transform: translateZ(26px) translateY(0px); }
+      50% { transform: translateZ(26px) translateY(-10px); }
+    }
+
+    @keyframes scrollBounce {
+      0%, 100% { transform: translateY(0); opacity: 0.4; }
+      50% { transform: translateY(8px); opacity: 1; }
+    }
+
+    @media (max-width: 1024px) {
+      .hero-inner { grid-template-columns: 1fr; gap: 40px; }
+      .hero-visual { height: 420px; }
+      .cover-main { width: 220px; }
+      .cover-left,
+      .cover-right { width: 180px; }
+      .cover-left { transform: translateX(-132px) rotateY(18deg) rotateZ(-5deg) translateZ(10px); }
+      .cover-right { transform: translateX(132px) rotateY(-18deg) rotateZ(5deg) translateZ(8px); }
+      .orbit-1,
+      .orbit-2,
+      .quote-bubble {
+        display: none;
+      }
+    }
+
+    .stats-bar {
+      position: relative; z-index: 1;
+      background: var(--surface-1);
+      padding: 48px;
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      gap: 48px;
+      max-width: 1280px; margin: 0 auto;
+      border-radius: 0;
+    }
+
+    .stat-item {
+      text-align: left;
+    }
+
+    .stat-num {
+      font-size: 48px; font-weight: 800;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      display: block;
+      counter-set: num var(--num, 0);
+    }
+
+    .stat-label {
+      font-size: 13px; font-weight: 500;
+      color: var(--text-tertiary);
+      letter-spacing: 0.02em;
+      margin-top: 8px;
+    }
+
+    @media (max-width: 768px) {
+      .stats-bar { grid-template-columns: repeat(2, 1fr); gap: 24px; }
+    }
+
+    section {
+      position: relative; z-index: 1;
+      padding: 120px 48px;
+    }
+
+    .scroll-stack-section {
+      padding-top: 80px;
+      padding-bottom: 80px;
+    }
+
+    .scroll-stack-wrapper {
+      max-width: 980px;
+      margin: 0 auto;
+      position: relative;
+      perspective: 1000px;
+    }
+
+    .scroll-stack-scroller {
+      position: relative;
+    }
+
+    .scroll-stack-inner {
+      position: relative;
+    }
+
+    .scroll-stack-card {
+      position: relative;
+      min-height: 320px;
+      border-radius: 24px;
+      padding: 30px;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      background: rgba(255, 255, 255, 0.52);
+      backdrop-filter: blur(6px);
+      box-shadow: 0 12px 34px rgba(24, 30, 62, 0.18);
+      transform-origin: top center;
+      transform: translateZ(0);
+      will-change: transform, filter;
+      backface-visibility: hidden;
+      overflow: hidden;
+    }
+
+    .scroll-stack-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(140deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0));
+      pointer-events: none;
+    }
+
+    .scroll-stack-card + .scroll-stack-card {
+      margin-top: 110px;
+    }
+
+    .stack-card-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #fff;
+      background: linear-gradient(135deg, #375ff4, #6f58dd);
+      border-radius: 999px;
+      padding: 7px 12px;
+      margin-bottom: 14px;
+    }
+
+    .stack-card-title {
+      font-size: 34px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      color: var(--text-primary);
+      max-width: 16ch;
+      margin-bottom: 10px;
+    }
+
+    .stack-card-copy {
+      font-size: 15px;
+      line-height: 1.7;
+      color: var(--text-secondary);
+      max-width: 60ch;
+      margin-bottom: 22px;
+    }
+
+    .stack-card-image {
+      width: 100%;
+      height: 180px;
+      border-radius: 16px;
+      object-fit: cover;
+      border: 1px solid rgba(255, 255, 255, 0.55);
+      box-shadow: 0 10px 28px rgba(15, 20, 45, 0.25);
+    }
+
+    .scroll-stack-end {
+      height: 45vh;
+    }
+
+    @media (max-width: 768px) {
+      .scroll-stack-card {
+        min-height: 260px;
+        padding: 20px;
+      }
+      .stack-card-title {
+        font-size: 26px;
+      }
+      .scroll-stack-card + .scroll-stack-card {
+        margin-top: 80px;
+      }
+      .scroll-stack-end {
+        height: 28vh;
+      }
+
+      .blob,
+      .orbit-ring,
+      .hero-floor-grid,
+      .glow-orb {
+        display: none;
+      }
+    }
+
+    .section-header {
+      margin-bottom: 72px;
+      text-align: center;
+    }
+
+    .section-tag {
+      display: inline-block;
+      font-size: 13px; font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--primary);
+      background: rgba(61, 110, 232, 0.1);
+      padding: 8px 16px;
+      border-radius: 50px;
+      margin-bottom: 16px;
+    }
+
+    .section-title {
+      font-size: 48px; font-weight: 700;
+      letter-spacing: -0.03em;
+      margin-bottom: 12px;
+      color: var(--text-primary);
+    }
+
+    .section-subtitle {
+      font-size: 17px;
+      color: var(--text-secondary);
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .carousel-container {
+      display: flex; gap: 24px;
+      overflow-x: auto; scroll-behavior: smooth;
+      padding-bottom: 16px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--primary) var(--surface-2);
+    }
+
+    .carousel-container::-webkit-scrollbar {
+      height: 6px;
+    }
+
+    .carousel-container::-webkit-scrollbar-track {
+      background: var(--surface-2);
+      border-radius: 3px;
+    }
+
+    .carousel-container::-webkit-scrollbar-thumb {
+      background: var(--primary);
+      border-radius: 3px;
+    }
+
+    .carousel-card {
+      flex: 0 0 280px;
+      aspect-ratio: 9/12.5;
+      border-radius: 20px;
+      position: relative;
+      cursor: pointer;
+      transition: all 280ms var(--ease-smooth);
+      box-shadow: 0 8px 24px var(--glass-shadow);
+      overflow: hidden;
+      transform-style: preserve-3d;
+      animation: cardFloat3d 5.5s ease-in-out infinite;
+    }
+
+    .carousel-card:hover {
+      transform: translateY(-12px) scale(1.03) rotateX(5deg) rotateY(-6deg);
+      box-shadow: 0 24px 60px var(--glass-shadow);
+    }
+
+    @keyframes cardFloat3d {
+      0%, 100% { transform: translateY(0) rotateX(0deg) rotateY(0deg); }
+      50% { transform: translateY(-6px) rotateX(2deg) rotateY(-2deg); }
+    }
+
+    .carousel-card-img {
+      width: 100%; height: 70%;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      border-radius: 20px 20px 0 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 80px;
+      position: relative;
+    }
+
+    .carousel-badge {
+      position: absolute; top: 12px; left: 12px;
+      padding: 6px 12px; border-radius: 50px;
+      background: var(--primary); color: white;
+      font-size: 11px; font-weight: 700;
+      z-index: 2;
+    }
+
+    .carousel-card-body {
+      padding: 16px;
+      background: white;
+      border-radius: 0 0 20px 20px;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+
+    .carousel-card-title {
+      font-size: 15px; font-weight: 600;
+      color: var(--text-primary);
+      overflow: hidden; display: -webkit-box;
+      line-clamp: 2;
+      -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+    }
+
+    .carousel-card-author {
+      font-size: 13px;
+      color: var(--text-tertiary);
+    }
+
+    .carousel-card-footer {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-top: 8px;
+    }
+
+    .star-rating { font-size: 13px; color: var(--warm); }
+    .price { font-size: 16px; font-weight: 700; color: var(--text-primary); }
+
+    .categories-showcase {
+      position: relative;
+      overflow: hidden;
+      isolation: isolate;
+      border-radius: 36px;
+      margin: 40px auto;
+      max-width: 1380px;
+      background:
+        radial-gradient(circle at 12% 18%, rgba(82, 173, 255, 0.16), transparent 38%),
+        radial-gradient(circle at 92% 12%, rgba(147, 126, 255, 0.2), transparent 42%),
+        radial-gradient(circle at 46% 88%, rgba(255, 162, 133, 0.16), transparent 40%),
+        linear-gradient(140deg, rgba(248, 250, 255, 0.92), rgba(239, 244, 255, 0.94));
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.62), 0 26px 58px rgba(37, 53, 102, 0.15);
+    }
+
+    .categories-showcase::before {
+      content: '';
+      position: absolute;
+      inset: -35%;
+      background: conic-gradient(from 0deg, rgba(84, 156, 255, 0.16), rgba(115, 228, 214, 0.14), rgba(153, 128, 255, 0.15), rgba(84, 156, 255, 0.16));
+      filter: blur(60px);
+      animation: categoriesAuraSpin 18s linear infinite;
+      z-index: -2;
+      pointer-events: none;
+    }
+
+    .categories-showcase::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(78, 109, 193, 0.07) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(78, 109, 193, 0.07) 1px, transparent 1px);
+      background-size: 34px 34px;
+      opacity: 0.38;
+      mask-image: radial-gradient(circle at 50% 48%, black 52%, transparent 100%);
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    .categories-bg-orb {
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+      filter: blur(4px);
+      opacity: 0.9;
+    }
+
+    .categories-bg-orb.left {
+      width: 280px;
+      height: 280px;
+      left: -90px;
+      top: 42%;
+      background: radial-gradient(circle, rgba(122, 205, 255, 0.42), rgba(122, 205, 255, 0));
+      animation: categoriesOrbFloatA 8s ease-in-out infinite;
+    }
+
+    .categories-bg-orb.right {
+      width: 320px;
+      height: 320px;
+      right: -120px;
+      top: 8%;
+      background: radial-gradient(circle, rgba(173, 152, 255, 0.44), rgba(173, 152, 255, 0));
+      animation: categoriesOrbFloatB 9s ease-in-out infinite;
+    }
+
+    .categories-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 24px;
+      max-width: 1280px;
+      margin: 0 auto;
+      perspective: 1300px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .category-card {
+      position: relative;
+      width: 100%;
+      min-height: 300px;
+      border-radius: 26px;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.74), rgba(235, 242, 255, 0.64));
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.78);
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: space-between;
+      z-index: 2;
+      cursor: pointer;
+      box-shadow: 0 16px 34px rgba(38, 56, 108, 0.15);
+      transition: transform 360ms var(--ease-smooth), box-shadow 360ms var(--ease-smooth), border-color 360ms var(--ease-smooth), opacity 420ms var(--ease-smooth);
+      overflow: hidden;
+      padding: 22px;
+      transform-style: preserve-3d;
+      opacity: 0;
+      transform: translateY(26px) scale(0.98);
+    }
+
+    .category-card.is-visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .category-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at var(--x, 50%) var(--y, 50%), rgba(99, 154, 255, 0.2), transparent 52%);
+      opacity: 0;
+      transition: opacity 280ms;
+      z-index: 1;
+    }
+
+    .category-card::after {
+      content: '';
+      position: absolute;
+      left: -60%;
+      top: 0;
+      width: 40%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.72), transparent);
+      transform: skewX(-22deg);
+      opacity: 0;
+      z-index: 2;
+    }
+
+    .category-card:hover {
+      transform: translateY(-12px) rotateX(7deg) rotateY(-7deg) scale(1.01);
+      box-shadow: 0 30px 54px rgba(29, 44, 93, 0.24);
+      border-color: rgba(87, 133, 255, 0.68);
+    }
+
+    .category-card:hover::before {
+      opacity: 1;
+    }
+
+    .category-card:hover::after {
+      animation: categorySheen 720ms var(--ease-smooth) both;
+      opacity: 1;
+    }
+
+    .category-top,
+    .category-bottom {
+      position: relative;
+      z-index: 3;
+      width: 100%;
+    }
+
+    .category-icon {
+      width: 62px;
+      height: 62px;
+      border-radius: 18px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: #1a2661;
+      background: linear-gradient(145deg, rgba(118, 162, 255, 0.24), rgba(115, 240, 213, 0.28));
+      border: 1px solid rgba(255, 255, 255, 0.78);
+      box-shadow: 0 8px 20px rgba(49, 79, 165, 0.17);
+      margin-bottom: 18px;
+      animation: iconBob 4.6s ease-in-out infinite;
+    }
+
+    .category-name {
+      font-size: 30px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #1f2a4f;
+      text-align: left;
+      margin-bottom: 6px;
+    }
+
+    .category-count {
+      font-size: 14px;
+      color: #586790;
+      margin-top: 2px;
+      font-weight: 600;
+    }
+
+    .category-hint {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #4761aa;
+      opacity: 0.86;
+    }
+
+    .category-hint::after {
+      content: '→';
+      font-size: 14px;
+      transform: translateX(0);
+      transition: transform 220ms ease;
+    }
+
+    .category-card:hover .category-hint::after {
+      transform: translateX(4px);
+    }
+
+    @keyframes categoriesAuraSpin {
+      from { transform: rotate(0deg) scale(1); }
+      50% { transform: rotate(180deg) scale(1.14); }
+      to { transform: rotate(360deg) scale(1); }
+    }
+
+    @keyframes categoriesOrbFloatA {
+      0%, 100% { transform: translate3d(0, 0, 0); }
+      50% { transform: translate3d(24px, -16px, 0); }
+    }
+
+    @keyframes categoriesOrbFloatB {
+      0%, 100% { transform: translate3d(0, 0, 0); }
+      50% { transform: translate3d(-22px, 18px, 0); }
+    }
+
+    @keyframes categorySheen {
+      from { left: -60%; }
+      to { left: 140%; }
+    }
+
+    @keyframes iconBob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+
+    @media (max-width: 1024px) {
+      .categories-grid { grid-template-columns: repeat(2, 1fr); }
+      .category-card { min-height: 260px; }
+      .category-name { font-size: 26px; }
+    }
+
+    @media (max-width: 768px) {
+      .categories-showcase {
+        border-radius: 24px;
+        margin: 24px auto;
+      }
+      .categories-grid { gap: 16px; }
+      .category-card {
+        min-height: 220px;
+        padding: 16px;
+      }
+      .category-icon {
+        width: 52px;
+        height: 52px;
+        border-radius: 14px;
+        font-size: 17px;
+      }
+      .category-name { font-size: 22px; }
+      .category-card:hover {
+        transform: translateY(-6px) scale(1.01);
+      }
+    }
+
+    .products-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      gap: 24px;
+      max-width: 1280px; margin: 0 auto;
+    }
+
+    .product-card {
+      aspect-ratio: 7/10;
+      border-radius: 20px;
+      background: white;
+      overflow: hidden;
+      box-shadow: 0 2px 8px var(--glass-shadow);
+      transition: all 280ms var(--ease-smooth);
+      cursor: pointer;
+      position: relative;
+      transform-style: preserve-3d;
+    }
+
+    .product-card:hover {
+      transform: translateY(-12px) rotateX(4deg) rotateY(-3deg);
+      box-shadow: 0 24px 60px var(--glass-shadow);
+    }
+
+    .product-img {
+      width: 100%; height: 65%;
+      background: #d6d9e5;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .product-cover {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 360ms var(--ease-smooth);
+    }
+
+    .product-card:hover .product-cover {
+      transform: scale(1.05);
+    }
+
+    .product-img::after {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(to bottom, transparent, rgba(0,0,0,0.05));
+    }
+
+    .product-badge {
+      position: absolute; top: 12px; left: 12px;
+      padding: 6px 12px; border-radius: 50px;
+      background: var(--primary); color: white;
+      font-size: 11px; font-weight: 700;
+      z-index: 2;
+    }
+
+    .product-badge.sale {
+      background: var(--danger);
+    }
+
+    .product-badge.new {
+      background: var(--secondary);
+    }
+
+    .product-wishlist {
+      position: absolute; top: 12px; right: 12px;
+      width: 36px; height: 36px;
+      background: rgba(255, 255, 255, 0.9);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px;
+      cursor: pointer;
+      z-index: 3;
+      transition: all 160ms var(--ease-smooth);
+      border: none;
+    }
+
+    .product-wishlist:hover {
+      transform: scale(1.15);
+      background: white;
+      box-shadow: 0 4px 16px var(--glass-shadow);
+    }
+
+    .product-body {
+      padding: 16px;
+      display: flex; flex-direction: column; gap: 8px;
+      justify-content: space-between;
+      height: 35%;
+    }
+
+    .product-category {
+      font-size: 11px; font-weight: 600;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+
+    .product-title {
+      font-size: 15px; font-weight: 600;
+      color: var(--text-primary);
+      overflow: hidden; display: -webkit-box;
+      line-clamp: 2;
+      -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+    }
+
+    .product-rating {
+      font-size: 13px;
+      color: var(--warm);
+    }
+
+    .product-footer {
+      display: flex; justify-content: space-between; align-items: center;
+    }
+
+    .product-price {
+      font-size: 16px; font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .product-price-old {
+      font-size: 13px;
+      color: var(--text-tertiary);
+      text-decoration: line-through;
+      margin-left: 6px;
+    }
+
+    .add-cart-btn {
+      background: var(--primary); color: white;
+      border: none; border-radius: 999px;
+      min-width: 108px; height: 36px;
+      padding: 0 14px;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      transition: all 160ms var(--ease-smooth);
+      box-shadow: 0 4px 12px rgba(61, 110, 232, 0.3);
+      visibility: visible;
+      opacity: 1;
+    }
+
+    .add-cart-btn:hover {
+      transform: scale(1.1);
+      box-shadow: 0 8px 20px rgba(61, 110, 232, 0.4);
+    }
+
+    .product-details-modal .modal {
+      max-width: 1040px;
+      width: min(96vw, 1040px);
+      padding: 0;
+      overflow: hidden;
+      border-radius: 24px;
+    }
+
+    .product-details-wrap {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      max-height: 86vh;
+    }
+
+    .product-details-cover {
+      background: #11162a;
+      min-height: 540px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .product-details-cover img {
+      width: 100%;
+      max-width: 300px;
+      aspect-ratio: 2/3;
+      object-fit: cover;
+      border-radius: 14px;
+      box-shadow: 0 18px 44px rgba(16, 20, 38, 0.55);
+    }
+
+    .product-details-body {
+      padding: 30px;
+      overflow-y: auto;
+      min-width: 0;
+      max-height: 86vh;
+    }
+
+    .product-details-title {
+      font-size: 30px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 8px;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      word-break: break-word;
+    }
+
+    .product-details-meta {
+      color: var(--text-secondary);
+      font-size: 14px;
+      margin-bottom: 16px;
+    }
+
+    .product-details-desc {
+      color: var(--text-secondary);
+      font-size: 15px;
+      line-height: 1.65;
+      margin-bottom: 18px;
+      max-width: 62ch;
+      overflow-wrap: anywhere;
+    }
+
+    .product-details-price {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .product-details-price .current {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .product-details-price .old {
+      font-size: 16px;
+      color: var(--text-tertiary);
+      text-decoration: line-through;
+    }
+
+    .product-details-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+      align-items: stretch;
+    }
+
+    .product-details-actions .btn {
+      min-width: 160px;
+      justify-content: center;
+    }
+
+    .review-list {
+      margin-top: 10px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .review-item {
+      background: #f7f8fc;
+      border: 1px solid #e2e6f4;
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .review-item-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .review-item p {
+      font-size: 14px;
+      color: var(--text-primary);
+      line-height: 1.5;
+    }
+
+    .review-form {
+      margin-top: 16px;
+      padding: 14px;
+      border: 1px solid #e2e6f4;
+      border-radius: 12px;
+      background: #fbfcff;
+      display: grid;
+      gap: 10px;
+    }
+
+    .review-form textarea,
+    .review-form input,
+    .review-form select {
+      width: 100%;
+      border: 1px solid #dbe0ee;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      background: #fff;
+    }
+
+    .review-form button {
+      justify-self: start;
+    }
+
+    @media (max-width: 900px) {
+      .product-details-wrap {
+        grid-template-columns: 1fr;
+      }
+      .product-details-cover {
+        min-height: 300px;
+      }
+      .product-details-cover img {
+        max-width: 200px;
+      }
+      .product-details-actions .btn {
+        width: 100%;
+      }
+    }
+
+    @media (max-width: 1280px) {
+      .products-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    @media (max-width: 1024px) {
+      .products-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 640px) {
+      .products-grid { grid-template-columns: 1fr; }
+    }
+
+    .modal-overlay {
+      position: fixed; inset: 0; z-index: 300;
+      background: rgba(28, 30, 46, 0.4);
+      backdrop-filter: var(--blur-xl);
+      opacity: 0; pointer-events: none;
+      transition: opacity 280ms var(--ease-smooth);
+    }
+
+    .modal-overlay.open {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .modal {
+      position: fixed; top: 50%; left: 50%;
+      transform: translate(-50%, -50%) scale(0.9);
+      z-index: 301;
+      background: white;
+      border-radius: 28px;
+      padding: 48px 40px;
+      max-width: 480px;
+      width: 90%;
+      box-shadow: 0 32px 80px rgba(20, 24, 60, 0.22);
+      opacity: 0;
+      transition: all 280ms var(--ease-smooth);
+    }
+
+    .modal-overlay.open .modal {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    .modal-close {
+      position: absolute; top: 20px; right: 20px;
+      background: none; border: none;
+      font-size: 24px; color: var(--text-tertiary);
+      cursor: pointer;
+      transition: all 160ms var(--ease-smooth);
+    }
+
+    .modal-close:hover {
+      color: var(--danger);
+      transform: rotate(90deg);
+    }
+
+    .modal h2 {
+      font-size: 28px; font-weight: 700;
+      margin-bottom: 28px;
+      color: var(--text-primary);
+    }
+
+    .modal-tabs {
+      display: flex; gap: 12px;
+      margin-bottom: 32px;
+    }
+
+    .modal-tab {
+      flex: 1;
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--surface-1);
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 14px;
+      color: var(--text-secondary);
+      transition: all 160ms var(--ease-smooth);
+    }
+
+    .modal-tab.active {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: white;
+    }
+
+    .modal-input {
+      width: 100%;
+      padding: 14px 18px;
+      border: 1px solid rgba(0, 0, 0, 0.1);
+      border-radius: 12px;
+      margin-bottom: 16px;
+      font-size: 15px;
+      font-family: 'Inter', sans-serif;
+      transition: all 160ms var(--ease-smooth);
+    }
+
+    .modal-input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(61, 110, 232, 0.25);
+    }
+
+    .modal-btn {
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: white;
+      border: none;
+      border-radius: 50px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-bottom: 14px;
+      transition: all 160ms var(--ease-smooth);
+    }
+
+    .modal-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(61, 110, 232, 0.35);
+    }
+
+    .modal-switch {
+      text-align: center;
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+
+    .modal-switch a {
+      color: var(--primary);
+      cursor: pointer;
+      text-decoration: none;
+      font-weight: 600;
+      position: relative;
+    }
+
+    .modal-switch a::after {
+      content: ''; position: absolute;
+      bottom: -2px; left: 0;
+      width: 0; height: 2px;
+      background: var(--primary);
+      transition: width 280ms var(--ease-smooth);
+    }
+
+    .modal-switch a:hover::after { width: 100%; }
+
+    .cart-drawer {
+      position: fixed; right: 0; top: 0; bottom: 0;
+      width: 420px; z-index: 250;
+      background: rgba(240, 242, 248, 0.95);
+      backdrop-filter: var(--blur-xl);
+      border-left: 1px solid var(--glass-border);
+      box-shadow: -8px 0 40px var(--glass-shadow);
+      transform: translateX(100%);
+      transition: transform 420ms var(--ease-smooth);
+      display: flex; flex-direction: column;
+      overflow-y: auto;
+    }
+
+    .cart-drawer.open {
+      transform: translateX(0);
+    }
+
+    .cart-header {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 32px;
+      border-bottom: 1px solid var(--surface-2);
+    }
+
+    .cart-header h3 {
+      font-size: 20px; font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .cart-close {
+      background: none; border: none;
+      font-size: 24px; color: var(--text-tertiary);
+      cursor: pointer;
+      transition: all 160ms var(--ease-smooth);
+    }
+
+    .cart-close:hover {
+      color: var(--danger);
+      transform: rotate(90deg);
+    }
+
+    .cart-items {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px 32px;
+    }
+
+    .cart-item {
+      display: flex; gap: 16px;
+      padding: 16px;
+      margin-bottom: 12px;
+      border-radius: 12px;
+      background: white;
+      border: 1px solid var(--surface-2);
+    }
+
+    .cart-item-img {
+      width: 60px; height: 80px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 32px;
+      flex-shrink: 0;
+    }
+
+    .cart-item-info {
+      flex: 1;
+    }
+
+    .cart-item-name {
+      font-size: 14px; font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+
+    .cart-item-price {
+      font-size: 14px; font-weight: 700;
+      color: var(--primary);
+    }
+
+    .cart-item-remove {
+      background: none; border: none;
+      color: var(--text-tertiary);
+      cursor: pointer;
+      font-size: 16px;
+      transition: color 160ms var(--ease-smooth);
+    }
+
+    .cart-item-remove:hover { color: var(--danger); }
+
+    .empty-cart {
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      padding: 60px 32px;
+      text-align: center;
+      color: var(--text-tertiary);
+    }
+
+    .empty-icon { font-size: 60px; margin-bottom: 16px; }
+
+    .empty-cart p { font-size: 14px; margin-bottom: 20px; }
+
+    .cart-footer {
+      padding: 32px;
+      border-top: 1px solid var(--surface-2);
+      display: flex; flex-direction: column; gap: 16px;
+    }
+
+    .cart-total {
+      display: flex; justify-content: space-between;
+      font-size: 18px; font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 768px) {
+      .cart-drawer { width: 100%; }
+    }
+
+    .toast {
+      position: fixed; bottom: 32px; left: 50%;
+      transform: translateX(-50%) translateY(120px);
+      z-index: 999;
+      background: var(--dark-bg);
+      color: white;
+      padding: 16px 24px;
+      border-radius: 12px;
+      font-size: 14px; font-weight: 500;
+      box-shadow: 0 16px 48px rgba(20, 24, 60, 0.3);
+      transition: transform 420ms var(--ease-smooth);
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    footer {
+      position: relative; z-index: 1;
+      background: var(--dark-bg);
+      color: var(--text-inverse);
+      padding: 80px 48px 32px;
+    }
+
+    .footer-grid {
+      display: grid; grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 60px;
+      margin-bottom: 60px;
+      max-width: 1280px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .footer-brand p {
+      color: var(--text-tertiary);
+      font-size: 14px;
+      line-height: 1.7;
+      margin-top: 12px;
+      max-width: 280px;
+    }
+
+    .footer-col h4 {
+      font-weight: 700;
+      font-size: 14px;
+      margin-bottom: 16px;
+    }
+
+    .footer-col ul {
+      list-style: none;
+    }
+
+    .footer-col li {
+      margin-bottom: 12px;
+    }
+
+    .footer-col a {
+      text-decoration: none;
+      color: var(--text-tertiary);
+      font-size: 13px;
+      transition: color 160ms var(--ease-smooth);
+    }
+
+    .footer-col a:hover {
+      color: var(--primary);
+    }
+
+    .footer-bottom {
+      display: flex; justify-content: space-between;
+      align-items: center;
+      padding-top: 32px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      max-width: 1280px;
+      margin: 0 auto;
+      font-size: 13px;
+      color: var(--text-tertiary);
+    }
+
+    .reveal {
+      opacity: 0;
+      animation: fadeSlideUp 900ms var(--ease-smooth) forwards;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { animation-duration: 1ms !important; transition-duration: 1ms !important; }
+    }
+
+    @media (max-width: 768px) {
+      section { padding: 72px 20px; }
+      .section-title { font-size: 32px; }
+      .hero { padding: 120px 20px 80px; }
+      .hero-kicker { margin-bottom: 14px; }
+      .hero-content p { font-size: 16px; }
+      .hero-content .hero-substats { gap: 14px; }
+      .hero-actions { flex-wrap: wrap; }
+      .hero-visual { height: 320px; }
+      .cover-main { width: 180px; }
+      .cover-left,
+      .cover-right { width: 132px; }
+      .cover-left { transform: translateX(-104px) rotateY(16deg) rotateZ(-4deg) translateZ(6px); }
+      .cover-right { transform: translateX(104px) rotateY(-16deg) rotateZ(4deg) translateZ(6px); }
+      .footer-grid { grid-template-columns: 1fr 1fr; gap: 40px; }
+      .footer-bottom { flex-direction: column; gap: 12px; }
+      .trust-chips { justify-content: center; }
+    }
+  </style>
+</head>
+
+<body>
+  <a href="#main" id="skipLink">Skip to main content</a>
+
+  <div class="bg-blobs">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+    <div class="blob blob-4"></div>
+  </div>
+
+  <nav id="navbar">
+    <div class="nav-logo">BookFlow</div>
+    <ul class="nav-links">
+      <li><a href="#shop">Shop</a></li>
+      <li><a href="#categories">Categories</a></li>
+      <li><a href="#featured">Bestsellers</a></li>
+      <li><a href="#shop" onclick="showFreeBooks(); return false;">Free Books</a></li>
+    </ul>
+    <div class="nav-actions">
+      <button class="search-btn" aria-label="Search books" onclick="openSearch()">🔍</button>
+      <button class="cart-btn" id="cartBtn" style="position: relative;" onclick="toggleCart()" aria-label="Shopping cart">
+        🛒
+        <span class="cart-badge" id="cartCount">0</span>
+      </button>
+      <button class="signin-btn" id="signInBtn" onclick="handleAuthButtonClick()">Sign In</button>
+    </div>
+  </nav>
+
+  <section class="hero">
+    <div class="hero-inner">
+      <div class="hero-content">
+        <div class="hero-kicker">Digital Reading Platform</div>
+        <h1>Build a library that moves your goals forward</h1>
+        <p>From startup playbooks to design systems, BookFlow delivers premium eBooks and practical digital products with instant, lifetime access.</p>
+        <div class="hero-actions">
+          <button class="btn btn-primary" onclick="scrollTo('#shop')">
+            Browse Collection
+          </button>
+          <button class="btn btn-ghost" onclick="scrollTo('#featured')">
+            See Bestsellers
+          </button>
+        </div>
+        <div class="hero-substats">
+          <div><strong>12K+</strong> premium titles</div>
+          <div><strong>145K+</strong> active readers</div>
+          <div><strong>98%</strong> satisfaction</div>
+        </div>
+        <div class="trust-chips">
+          <div class="trust-chip">Instant Delivery</div>
+          <div class="trust-chip">DRM-Free Ownership</div>
+          <div class="trust-chip">Lifetime Access</div>
+        </div>
+      </div>
+      <div class="hero-visual" id="heroVisual">
+        <div class="hero-scene" id="heroScene">
+          <div class="hero-aurora"></div>
+          <div class="hero-ray ray-1"></div>
+          <div class="hero-ray ray-2"></div>
+          <div class="reading-orbit orbit-1"></div>
+          <div class="reading-orbit orbit-2"></div>
+          <div class="floating-covers">
+            <div class="cover-card cover-left">
+              <img src="https://images.unsplash.com/photo-1512820790803-83ca734da794?auto=format&fit=crop&w=600&q=80" alt="Blue and orange book cover" />
+            </div>
+            <div class="cover-card cover-main">
+              <img src="https://images.unsplash.com/photo-1495446815901-a7297e633e8d?auto=format&fit=crop&w=700&q=80" alt="Open book and warm lighting" />
+            </div>
+            <div class="cover-card cover-right">
+              <img src="https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&w=600&q=80" alt="Bookshelf with premium books" />
+            </div>
+          </div>
+          <div class="quote-bubble"><strong>Reader Pick</strong>"The quality of these books is unmatched. I use them every week."</div>
+        </div>
+      </div>
+    </div>
+    <div class="scroll-indicator">
+      <div class="scroll-dot"></div>
+    </div>
+  </section>
+
+  <section class="stats-bar">
+    <div class="stat-item">
+      <span class="stat-num" data-count="12400">0</span>
+      <div class="stat-label">Premium eBooks</div>
+    </div>
+    <div class="stat-item">
+      <span class="stat-num" data-count="145000">0</span>
+      <div class="stat-label">Happy Readers</div>
+    </div>
+    <div class="stat-item">
+      <span class="stat-num" data-count="98">0</span>
+      <div class="stat-label">% Satisfaction</div>
+    </div>
+    <div class="stat-item">
+      <span class="stat-num" data-count="50">0</span>
+      <div class="stat-label">Book Categories</div>
+    </div>
+  </section>
+
+  <section class="scroll-stack-section" id="homeStack">
+    <div class="section-header reveal">
+      <div class="section-tag">Motion</div>
+      <h2 class="section-title">Immersive Scroll Stack</h2>
+      <p class="section-subtitle">A layered scroll interaction inspired by your provided ScrollStack style.</p>
+    </div>
+
+    <div class="scroll-stack-wrapper">
+      <div class="scroll-stack-scroller" id="scrollStackScroller">
+        <div class="scroll-stack-inner" id="scrollStackInner">
+          <article class="scroll-stack-card">
+            <span class="stack-card-tag">Discovery</span>
+            <h3 class="stack-card-title">Browse curated reading tracks</h3>
+            <p class="stack-card-copy">Explore premium guides, templates, and starter bundles organized by outcomes, skill levels, and business goals.</p>
+            <img class="stack-card-image" src="https://picsum.photos/seed/stack-1/1200/700" alt="Curated reading track" />
+          </article>
+
+          <article class="scroll-stack-card">
+            <span class="stack-card-tag">Preview</span>
+            <h3 class="stack-card-title">Review quality before purchase</h3>
+            <p class="stack-card-copy">Dive into complete descriptions, ratings, reviews, and format details before you make your buying decision.</p>
+            <img class="stack-card-image" src="https://picsum.photos/seed/stack-2/1200/700" alt="Review details before purchase" />
+          </article>
+
+          <article class="scroll-stack-card">
+            <span class="stack-card-tag">Access</span>
+            <h3 class="stack-card-title">Instant digital delivery</h3>
+            <p class="stack-card-copy">Add to cart, buy now, or download free PDFs instantly. Your assets are available immediately after checkout.</p>
+            <img class="stack-card-image" src="https://picsum.photos/seed/stack-3/1200/700" alt="Instant delivery" />
+          </article>
+
+          <article class="scroll-stack-card">
+            <span class="stack-card-tag">Growth</span>
+            <h3 class="stack-card-title">Learn faster with community feedback</h3>
+            <p class="stack-card-copy">Read practical reviews from real users and share your own experience to help the next buyer choose confidently.</p>
+            <img class="stack-card-image" src="https://picsum.photos/seed/stack-4/1200/700" alt="Community reviews" />
+          </article>
+
+          <div class="scroll-stack-end"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="featured">
+    <div class="section-header reveal">
+      <div class="section-tag">🔥 Trending</div>
+      <h2 class="section-title">This Week's Bestsellers</h2>
+      <p class="section-subtitle">The most-loved books by our vibrant reading community</p>
+    </div>
+    <div class="carousel-container" id="trendingCarousel"></div>
+  </section>
+
+  <section id="categories" class="categories-showcase">
+    <div class="categories-bg-orb left"></div>
+    <div class="categories-bg-orb right"></div>
+    <div class="section-header reveal">
+      <div class="section-tag">Explore</div>
+      <h2 class="section-title">Explore by Category</h2>
+      <p class="section-subtitle">Choose a lane and discover practical books, courses, and creator-ready digital assets.</p>
+    </div>
+    <div class="categories-grid" id="categoriesGrid"></div>
+  </section>
+
+  <section id="shop" style="padding-top: 80px;">
+    <div class="section-header reveal">
+      <div class="section-tag">Collection</div>
+      <h2 class="section-title">All Books</h2>
+      <p class="section-subtitle">Our curated collection of premium reading</p>
+    </div>
+    <div class="products-grid" id="productsGrid"></div>
+  </section>
+
+  <footer>
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="nav-logo" style="font-size: 24px;">bookflow</div>
+        <p>Premium eBooks for the modern reader. Curated, DRM-free, yours forever.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Shop</h4>
+        <ul>
+          <li><a href="#">All Books</a></li>
+          <li><a href="#">Bestsellers</a></li>
+          <li><a href="#">Free Books</a></li>
+          <li><a href="#">New Releases</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Account</h4>
+        <ul>
+          <li><a href="#">Sign In</a></li>
+          <li><a href="#">My Library</a></li>
+          <li><a href="#">Wishlist</a></li>
+          <li><a href="#">Orders</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Support</h4>
+        <ul>
+          <li><a href="#">Help Center</a></li>
+          <li><a href="#">Contact Us</a></li>
+          <li><a href="#">FAQ</a></li>
+          <li><a href="#">Privacy</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2025 Bookflow. All rights reserved.</p>
+      <p>Built for serious readers and creators worldwide</p>
+    </div>
+  </footer>
+
+  <div class="modal-overlay" id="authModal" onclick="if(event.target === this) closeAuthModal()">
+    <div class="modal">
+      <button class="modal-close" onclick="closeAuthModal()">✕</button>
+      <div class="modal-tabs">
+        <button class="modal-tab active" onclick="switchAuthTab('login', this)">Sign In</button>
+        <button class="modal-tab" onclick="switchAuthTab('register', this)">Create Account</button>
+      </div>
+
+      <div id="loginTab">
+        <h2>Welcome Back</h2>
+        <input class="modal-input" type="email" id="loginEmail" placeholder="Email address" />
+        <input class="modal-input" type="password" id="loginPassword" placeholder="Password" />
+        <button class="modal-btn" onclick="handleLogin()">Sign In</button>
+        <p class="modal-switch">Don't have an account? <a onclick="switchAuthTab('register')">Create one</a></p>
+      </div>
+
+      <div id="registerTab" style="display: none;">
+        <h2>Create Account</h2>
+        <input class="modal-input" type="text" id="registerName" placeholder="Full name" />
+        <input class="modal-input" type="email" id="registerEmail" placeholder="Email address" />
+        <input class="modal-input" type="password" id="registerPassword" placeholder="Password (6+ chars)" />
+        <button class="modal-btn" onclick="handleRegister()">Create Account</button>
+        <p class="modal-switch">Already have an account? <a onclick="switchAuthTab('login')">Sign in</a></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay product-details-modal" id="productModal" onclick="if(event.target === this) closeProductModal()">
+    <div class="modal">
+      <button class="modal-close" onclick="closeProductModal()">✕</button>
+      <div class="product-details-wrap">
+        <div class="product-details-cover">
+          <img id="productDetailCover" src="" alt="Product cover" />
+        </div>
+        <div class="product-details-body">
+          <div class="section-tag" id="productDetailCategory">Product</div>
+          <h2 class="product-details-title" id="productDetailTitle">Product title</h2>
+          <div class="product-details-meta" id="productDetailMeta">4.8★ • 130 reviews</div>
+          <p class="product-details-desc" id="productDetailDescription"></p>
+
+          <div class="product-details-price">
+            <span class="current" id="productDetailPrice">$0</span>
+            <span class="old" id="productDetailOldPrice"></span>
+          </div>
+
+          <div class="product-details-actions" id="productDetailActions"></div>
+
+          <h3 style="font-size: 18px; margin-bottom: 10px;">Customer Reviews</h3>
+          <div class="review-list" id="productReviewList"></div>
+
+          <div class="review-form">
+            <input type="text" id="reviewName" placeholder="Your name" />
+            <select id="reviewRating">
+              <option value="5">5 stars</option>
+              <option value="4">4 stars</option>
+              <option value="3">3 stars</option>
+              <option value="2">2 stars</option>
+              <option value="1">1 star</option>
+            </select>
+            <textarea id="reviewComment" rows="3" placeholder="Share what you liked about this product"></textarea>
+            <button class="btn btn-primary" onclick="submitReview()">Submit Review</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cart-drawer" id="cartDrawer">
+    <div class="cart-header">
+      <h3>Your Cart</h3>
+      <button class="cart-close" onclick="toggleCart()">✕</button>
+    </div>
+    <div class="cart-items" id="cartItems"></div>
+    <div class="cart-footer" id="cartFooter"></div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script>
+    const STORE_KEY = 'bookflow_store_v1';
+    const SAMPLE_FILE_URL = 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf';
+
+    let products = [];
+    let categories = [];
+    let activeCategory = null;
+    let activeProductId = null;
+    const demoReviews = [
+      { user_name: 'Aarav Sharma', rating: 5, comment: 'Very practical and easy to apply. Worth the price.' },
+      { user_name: 'Sophia Bennett', rating: 4, comment: 'Well structured resource with strong examples.' },
+      { user_name: 'Liam Carter', rating: 5, comment: 'Excellent value. Helped me finish my project faster.' },
+      { user_name: 'Mia Johnson', rating: 4, comment: 'Clean content and professional quality templates.' },
+      { user_name: 'Noah Wilson', rating: 5, comment: 'Great purchase. The explanations are concise and useful.' }
+    ];
+    let cart = JSON.parse(localStorage.getItem('cart') || '[]');
+    let currentUser = JSON.parse(localStorage.getItem('currentUser') || 'null');
+
+    function nowIso() {
+      return new Date().toISOString();
+    }
+
+    function createToken() {
+      return `tk_${Math.random().toString(36).slice(2)}_${Date.now()}`;
+    }
+
+    function createOrderRef() {
+      return `ORD-${Math.random().toString(36).slice(2, 10).toUpperCase()}`;
+    }
+
+    function initialStore() {
+      const categoriesData = [
+        { id: 1, slug: 'ebooks', name: 'eBooks', icon: 'BK' },
+        { id: 2, slug: 'templates', name: 'Templates', icon: 'TP' },
+        { id: 3, slug: 'courses', name: 'Courses', icon: 'CR' },
+        { id: 4, slug: 'ui-kits', name: 'UI Kits', icon: 'UI' },
+        { id: 5, slug: 'presets', name: 'Presets', icon: 'PR' }
+      ];
+
+      const productsData = [
+        { id: 1, name: "The Founder's Growth Playbook", slug: 'founders-growth-playbook', description: 'Complete guide to scaling your startup from 0 to $1M ARR.', short_desc: 'Complete guide to scaling your startup from 0 to $1M ARR.', price: 19, old_price: 39, badge: 'Bestseller', rating: 4.9, reviews: 312, category: 'ebooks', file_url: SAMPLE_FILE_URL, is_featured: true, sales_count: 1200, is_active: true },
+        { id: 2, name: 'Figma UI Component Library', slug: 'figma-ui-component-library', description: '500+ production-ready components with dark/light themes.', short_desc: '500+ production-ready components.', price: 29, old_price: 59, badge: 'New', rating: 5, reviews: 201, category: 'ui-kits', file_url: SAMPLE_FILE_URL, is_featured: true, sales_count: 800, is_active: true },
+        { id: 3, name: 'Social Media Content Pack', slug: 'social-media-content-pack', description: '150+ Canva templates for Instagram, TikTok and LinkedIn.', short_desc: '150+ Canva templates for social media.', price: 14, old_price: 28, badge: 'Hot', rating: 4.8, reviews: 445, category: 'templates', file_url: SAMPLE_FILE_URL, is_featured: false, sales_count: 2100, is_active: true },
+        { id: 4, name: 'Python Mastery Crash Course', slug: 'python-mastery-crash-course', description: 'From beginner to job-ready Python developer in 30 days.', short_desc: 'Job-ready Python in 30 days.', price: 39, old_price: 89, badge: 'Popular', rating: 4.9, reviews: 178, category: 'courses', file_url: SAMPLE_FILE_URL, is_featured: true, sales_count: 650, is_active: true },
+        { id: 5, name: 'Notion Entrepreneur OS', slug: 'notion-entrepreneur-os', description: 'Ultimate Notion system for productivity and business tracking.', short_desc: 'Ultimate Notion productivity system.', price: 24, old_price: 49, badge: 'Trending', rating: 5, reviews: 389, category: 'templates', file_url: SAMPLE_FILE_URL, is_featured: false, sales_count: 1800, is_active: true },
+        { id: 6, name: 'AI Prompt Engineering Guide', slug: 'ai-prompt-engineering-guide', description: 'Master ChatGPT, Claude and Midjourney for creative work.', short_desc: 'Master AI tools for creative work.', price: 12, old_price: 24, badge: 'New', rating: 5, reviews: 501, category: 'ebooks', file_url: SAMPLE_FILE_URL, is_featured: true, sales_count: 2500, is_active: true },
+        { id: 7, name: 'Product Strategy for SaaS Teams', slug: 'product-strategy-saas-teams', description: 'A practical playbook for roadmap planning, customer interviews, and pricing experiments.', short_desc: 'Roadmap planning and pricing playbook for SaaS.', price: 17, old_price: 35, badge: 'Editor Pick', rating: 4.8, reviews: 167, category: 'ebooks', file_url: SAMPLE_FILE_URL, is_featured: true, sales_count: 710, is_active: true },
+        { id: 8, name: 'React Admin Dashboard Kit', slug: 'react-admin-dashboard-kit', description: 'Modern admin dashboard template with analytics widgets, auth flows, and theme system.', short_desc: 'Production-ready React dashboard template.', price: 34, old_price: 68, badge: 'Popular', rating: 4.7, reviews: 143, category: 'templates', file_url: SAMPLE_FILE_URL, is_featured: true, sales_count: 610, is_active: true },
+        { id: 9, name: 'UX Writing Handbook', slug: 'ux-writing-handbook', description: 'Frameworks and examples to improve product copy and onboarding messages.', short_desc: 'Improve product copy and onboarding UX.', price: 15, old_price: 30, badge: 'New', rating: 4.9, reviews: 96, category: 'ebooks', file_url: SAMPLE_FILE_URL, is_featured: false, sales_count: 320, is_active: true },
+        { id: 10, name: 'Marketing Analytics SQL Course', slug: 'marketing-analytics-sql-course', description: 'Hands-on SQL course to analyze funnels, cohorts, and campaign performance.', short_desc: 'SQL course for growth and analytics teams.', price: 29, old_price: 59, badge: 'Top Rated', rating: 4.9, reviews: 210, category: 'courses', file_url: SAMPLE_FILE_URL, is_featured: false, sales_count: 880, is_active: true },
+        { id: 11, name: 'Web App Design System Kit', slug: 'web-app-design-system-kit', description: 'Tokens, components, and documentation templates for scalable web app design systems.', short_desc: 'Design system kit for teams and products.', price: 33, old_price: 66, badge: 'Design', rating: 4.8, reviews: 149, category: 'ui-kits', file_url: SAMPLE_FILE_URL, is_featured: true, sales_count: 590, is_active: true },
+        { id: 12, name: 'Free eBook: Startup Metrics Basics', slug: 'free-ebook-startup-metrics-basics', description: 'A concise guide to north-star metrics, CAC, LTV, and retention for early-stage teams.', short_desc: 'Free PDF guide for startup metrics.', price: 0, old_price: 9, badge: 'Free PDF', rating: 4.6, reviews: 67, category: 'ebooks', file_url: SAMPLE_FILE_URL, is_featured: true, sales_count: 980, is_active: true },
+        { id: 13, name: 'Free eBook: Remote Team Playbook', slug: 'free-ebook-remote-team-playbook', description: 'Build productive async workflows, meeting rituals, and documentation standards.', short_desc: 'Free PDF guide for remote collaboration.', price: 0, old_price: 11, badge: 'Free PDF', rating: 4.7, reviews: 72, category: 'ebooks', file_url: SAMPLE_FILE_URL, is_featured: true, sales_count: 1010, is_active: true },
+        { id: 14, name: 'Free eBook: Product Discovery Sprint', slug: 'free-ebook-product-discovery-sprint', description: 'Run a 5-day discovery sprint to validate ideas before expensive execution.', short_desc: 'Free PDF sprint workbook.', price: 0, old_price: 10, badge: 'Free PDF', rating: 4.8, reviews: 81, category: 'ebooks', file_url: SAMPLE_FILE_URL, is_featured: true, sales_count: 1110, is_active: true }
+      ];
+
+      const seedReviews = [
+        { id: 1, product_id: 11, user_name: 'Noah Wilson', rating: 5, comment: 'One of the most complete design resources I have purchased.', created_at: nowIso() },
+        { id: 2, product_id: 7, user_name: 'Mia Johnson', rating: 4, comment: 'Clear frameworks with realistic examples and useful checklists.', created_at: nowIso() },
+        { id: 3, product_id: 2, user_name: 'Liam Carter', rating: 5, comment: 'Professional quality kit with solid consistency across components.', created_at: nowIso() }
+      ];
+
+      return {
+        version: 1,
+        users: [],
+        categories: categoriesData,
+        products: productsData,
+        reviews: seedReviews,
+        orders: [],
+        subscribers: [],
+        nextUserId: 1,
+        nextReviewId: 4,
+        nextOrderId: 1
+      };
+    }
+
+    function getStore() {
+      const raw = localStorage.getItem(STORE_KEY);
+      if (!raw) {
+        const seeded = initialStore();
+        saveStore(seeded);
+        return seeded;
+      }
+
+      try {
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.products)) {
+          throw new Error('Invalid local store');
+        }
+        return parsed;
+      } catch (error) {
+        const seeded = initialStore();
+        saveStore(seeded);
+        return seeded;
+      }
+    }
+
+    function saveStore(store) {
+      localStorage.setItem(STORE_KEY, JSON.stringify(store));
+    }
+
+    async function fetchProducts() {
+      const store = getStore();
+      products = (store.products || [])
+        .filter(p => p.is_active !== false)
+        .map(p => {
+          const productReviews = (store.reviews || []).filter(r => r.product_id === p.id);
+          const average = productReviews.length
+            ? productReviews.reduce((sum, r) => sum + Number(r.rating || 0), 0) / productReviews.length
+            : Number(p.rating || 0);
+
+          return {
+            ...p,
+            rating: Number(average.toFixed(1)),
+            reviews: productReviews.length || Number(p.reviews || 0),
+            cat: p.category || 'ebooks',
+            ratingText: `${Number(average).toFixed(1)}★ (${productReviews.length || Number(p.reviews || 0)})`,
+            cover: p.cover_url || `https://picsum.photos/seed/${p.slug}/420/620`
+          };
+        })
+        .sort((a, b) => Number(b.sales_count || 0) - Number(a.sales_count || 0));
+
+      renderTrendingCarousel();
+      renderProductsGrid();
+    }
+
+    async function fetchCategories() {
+      const store = getStore();
+      categories = (store.categories || []).map(cat => {
+        const count = (store.products || []).filter(
+          p => p.is_active !== false && p.category === cat.slug
+        ).length;
+        return { ...cat, product_count: count };
+      });
+      renderCategories();
+    }
+
+    function getAuthHeaders() {
+      return { 'Content-Type': 'application/json' };
+    }
+
+    async function handleLogin() {
+      const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+      const password = document.getElementById('loginPassword').value;
+      if (!email || !password) return showToast('Enter email and password');
+
+      const store = getStore();
+      const user = (store.users || []).find(u => u.email === email && u.password === password);
+      if (!user) return showToast('Invalid credentials');
+
+      const token = createToken();
+      const safeUser = { id: user.id, name: user.name, email: user.email, avatar: user.avatar || '🧑' };
+      localStorage.setItem('authToken', token);
+      localStorage.setItem('currentUser', JSON.stringify(safeUser));
+      currentUser = safeUser;
+
+      document.getElementById('loginEmail').value = '';
+      document.getElementById('loginPassword').value = '';
+      updateAuthUI();
+      closeAuthModal();
+      showToast(`Welcome back, ${safeUser.name}`);
+    }
+
+    async function handleRegister() {
+      const name = document.getElementById('registerName').value.trim();
+      const email = document.getElementById('registerEmail').value.trim().toLowerCase();
+      const password = document.getElementById('registerPassword').value;
+      if (!name || !email || !password) return showToast('Fill all fields');
+      if (password.length < 6) return showToast('Password must be 6+ characters');
+      if (!email.includes('@')) return showToast('Enter a valid email');
+
+      const store = getStore();
+      const exists = (store.users || []).some(u => u.email === email);
+      if (exists) return showToast('Email already registered');
+
+      const user = {
+        id: Number(store.nextUserId || 1),
+        name,
+        email,
+        password,
+        avatar: '🧑',
+        created_at: nowIso()
+      };
+      store.users.push(user);
+      store.nextUserId = user.id + 1;
+      saveStore(store);
+
+      const token = createToken();
+      const safeUser = { id: user.id, name: user.name, email: user.email, avatar: user.avatar };
+      localStorage.setItem('authToken', token);
+      localStorage.setItem('currentUser', JSON.stringify(safeUser));
+      currentUser = safeUser;
+
+      document.getElementById('registerName').value = '';
+      document.getElementById('registerEmail').value = '';
+      document.getElementById('registerPassword').value = '';
+      updateAuthUI();
+      closeAuthModal();
+      showToast(`Welcome, ${safeUser.name}`);
+    }
+
+    function renderTrendingCarousel() {
+      const featured = products.filter(p => p.is_featured).slice(0, 8);
+      const carousel = document.getElementById('trendingCarousel');
+      if (!featured.length) {
+        carousel.innerHTML = '<p style="text-align:center;padding:40px;color:var(--text-tertiary);">No featured products found.</p>';
+        return;
+      }
+
+      carousel.innerHTML = featured.map(p => `
+        <div class="carousel-card" onclick="openProductDetails(${p.id})">
+          <div class="carousel-card-img" style="padding:0; overflow:hidden; background:#d6d9e5;">
+            <img src="${p.cover}" alt="${escapeHtml(p.name)}" style="width:100%;height:100%;object-fit:cover;" />
+            ${p.badge ? `<div class="carousel-badge">${p.badge}</div>` : ''}
+          </div>
+          <div class="carousel-card-body">
+            <div class="carousel-card-title">${escapeHtml(p.name)}</div>
+            <div class="carousel-card-author">${escapeHtml((p.short_desc || 'Premium digital product').slice(0, 54))}</div>
+            <div class="carousel-card-footer">
+              <div class="star-rating">${Number(p.rating || 0).toFixed(1)}★</div>
+              <div class="price">${p.price === 0 ? 'Free' : `$${p.price}`}</div>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderCategories() {
+      const grid = document.getElementById('categoriesGrid');
+      const allCount = products.length;
+      const cards = [{ slug: 'all', name: 'All Products', product_count: allCount, icon: 'ALL' }, ...categories];
+
+      grid.innerHTML = cards.map(cat => `
+        <div class="category-card" onclick="filterByCategory('${cat.slug}')">
+          <div class="category-top">
+            <div class="category-icon">${escapeHtml(cat.icon || 'CAT')}</div>
+            <div class="category-name">${escapeHtml(cat.name)}</div>
+            <div class="category-count">${cat.product_count || 0} items</div>
+          </div>
+          <div class="category-bottom">
+            <span class="category-hint">Open collection</span>
+          </div>
+        </div>
+      `).join('');
+
+      initCategoryCardsFx();
+    }
+
+    function initCategoryCardsFx() {
+      const cards = Array.from(document.querySelectorAll('.category-card'));
+      if (!cards.length) return;
+
+      cards.forEach((card, index) => {
+        card.style.transitionDelay = `${Math.min(index * 70, 360)}ms`;
+
+        card.addEventListener('mousemove', (event) => {
+          const rect = card.getBoundingClientRect();
+          const x = ((event.clientX - rect.left) / rect.width) * 100;
+          const y = ((event.clientY - rect.top) / rect.height) * 100;
+          card.style.setProperty('--x', `${x}%`);
+          card.style.setProperty('--y', `${y}%`);
+        });
+      });
+
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        cards.forEach(card => card.classList.add('is-visible'));
+        return;
+      }
+
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.add('is-visible');
+          observer.unobserve(entry.target);
+        });
+      }, { threshold: 0.2 });
+
+      cards.forEach(card => observer.observe(card));
+    }
+
+    function renderProductsGrid() {
+      const grid = document.getElementById('productsGrid');
+      const visible = products.filter(p => {
+        if (activeCategory === 'free') return p.price === 0;
+        if (!activeCategory || activeCategory === 'all') return true;
+        return p.cat === activeCategory;
+      });
+
+      if (!visible.length) {
+        grid.innerHTML = '<p style="grid-column:1/-1;text-align:center;padding:40px;color:var(--text-tertiary);">No products found for this filter.</p>';
+        return;
+      }
+
+      grid.innerHTML = visible.map(p => `
+        <div class="product-card" onclick="openProductDetails(${p.id})">
+          <div class="product-img">
+            <img class="product-cover" src="${p.cover}" alt="${escapeHtml(p.name)}" loading="lazy" />
+            ${p.badge ? `<div class="product-badge">${p.badge}</div>` : ''}
+            <button class="product-wishlist" onclick="event.stopPropagation(); addToCartById(${p.id});" title="Add to cart">+</button>
+          </div>
+          <div class="product-body">
+            <div class="product-category">${escapeHtml(p.cat)}</div>
+            <div class="product-title">${escapeHtml(p.name)}</div>
+            <div class="product-rating">${p.ratingText}</div>
+            <div class="product-footer">
+              <div>
+                <span class="product-price">${p.price === 0 ? 'Free' : `$${p.price}`}</span>
+                ${p.old_price ? `<span class="product-price-old">$${p.old_price}</span>` : ''}
+              </div>
+              <button class="add-cart-btn" onclick="event.stopPropagation(); addToCartById(${p.id});" title="Add to cart">Add</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function addToCartById(productId) {
+      const product = products.find(p => p.id === productId);
+      if (!product) return;
+      addToCart(product);
+    }
+
+    function addToCart(product) {
+      const exists = cart.find(i => i.id === product.id);
+      if (exists) return showToast('Already in cart');
+      cart.push({ id: product.id, name: product.name, price: product.price, cover: product.cover });
+      localStorage.setItem('cart', JSON.stringify(cart));
+      updateCartUI();
+      showToast(`${product.name} added to cart`);
+    }
+
+    function removeFromCart(id) {
+      cart = cart.filter(i => i.id !== id);
+      localStorage.setItem('cart', JSON.stringify(cart));
+      updateCartUI();
+    }
+
+    function updateCartUI() {
+      document.getElementById('cartCount').textContent = cart.length;
+      renderCartSidebar();
+    }
+
+    function renderCartSidebar() {
+      const items = document.getElementById('cartItems');
+      const footer = document.getElementById('cartFooter');
+
+      if (!cart.length) {
+        items.innerHTML = '<div class="empty-cart"><p><strong>Your cart is empty</strong></p><p>Browse the collection and add what you like.</p></div>';
+        footer.innerHTML = '<button class="btn btn-primary" style="width:100%;justify-content:center;" onclick="toggleCart(); scrollToSection(\'#shop\');">Browse products</button>';
+        return;
+      }
+
+      items.innerHTML = cart.map(i => `
+        <div class="cart-item">
+          <img src="${i.cover}" alt="${escapeHtml(i.name)}" class="cart-item-img" style="object-fit:cover;" />
+          <div class="cart-item-info">
+            <div class="cart-item-name">${escapeHtml(i.name)}</div>
+            <div class="cart-item-price">${i.price === 0 ? 'Free' : `$${i.price}`}</div>
+          </div>
+          <button class="cart-item-remove" onclick="removeFromCart(${i.id})">✕</button>
+        </div>
+      `).join('');
+
+      const total = cart.reduce((sum, item) => sum + Number(item.price || 0), 0);
+      footer.innerHTML = `
+        <div class="cart-total"><span>Total</span><span>$${total.toFixed(2)}</span></div>
+        <button class="btn btn-primary" style="width:100%;justify-content:center;" onclick="handleCheckout()">Buy now</button>
+      `;
+    }
+
+    async function handleCheckout(singleProduct = null) {
+      const targetItems = singleProduct ? [singleProduct] : cart;
+      if (!targetItems.length) return showToast('Your cart is empty');
+
+      const email = currentUser?.email || prompt('Enter your email for purchase:');
+      if (!email) return;
+
+      const store = getStore();
+      const validatedProducts = [];
+
+      for (const item of targetItems) {
+        const product = (store.products || []).find(p => p.id === Number(item.id) && p.is_active !== false);
+        if (!product) return showToast('One or more products are unavailable');
+        validatedProducts.push(product);
+      }
+
+      const total = validatedProducts.reduce((sum, p) => sum + Number(p.price || 0), 0);
+      const order = {
+        id: Number(store.nextOrderId || 1),
+        order_ref: createOrderRef(),
+        user_id: currentUser?.id || null,
+        guest_email: currentUser ? null : String(email).trim().toLowerCase(),
+        total: Number(total.toFixed(2)),
+        status: 'paid',
+        items: validatedProducts.map(p => ({ product_id: p.id, price: Number(p.price || 0) })),
+        created_at: nowIso()
+      };
+
+      for (const product of validatedProducts) {
+        product.sales_count = Number(product.sales_count || 0) + 1;
+      }
+
+      store.orders.push(order);
+      store.nextOrderId = order.id + 1;
+      saveStore(store);
+
+      const links = validatedProducts
+        .filter(p => p.file_url)
+        .map(p => ({ name: p.name, url: p.file_url }));
+
+      if (links.length) {
+        links.forEach((d, i) => setTimeout(() => window.open(d.url, '_blank'), 250 * i));
+      }
+
+      showToast(`Purchase successful. Order ${order.order_ref}`);
+      await fetchProducts();
+
+      if (!singleProduct) {
+        cart = [];
+        localStorage.setItem('cart', JSON.stringify(cart));
+        updateCartUI();
+        toggleCart(false);
+      }
+    }
+
+    function toggleCart(forceOpen) {
+      const drawer = document.getElementById('cartDrawer');
+      if (typeof forceOpen === 'boolean') drawer.classList.toggle('open', forceOpen);
+      else drawer.classList.toggle('open');
+      renderCartSidebar();
+    }
+
+    function openAuthModal() {
+      document.getElementById('authModal').classList.add('open');
+    }
+
+    function closeAuthModal() {
+      document.getElementById('authModal').classList.remove('open');
+    }
+
+    function switchAuthTab(tab, el = null) {
+      document.getElementById('loginTab').style.display = tab === 'login' ? 'block' : 'none';
+      document.getElementById('registerTab').style.display = tab === 'register' ? 'block' : 'none';
+      document.querySelectorAll('.modal-tab').forEach(t => t.classList.remove('active'));
+      if (el) el.classList.add('active');
+      else {
+        const tabs = document.querySelectorAll('.modal-tab');
+        if (tabs.length === 2) (tab === 'login' ? tabs[0] : tabs[1]).classList.add('active');
+      }
+    }
+
+    async function openProductDetails(productId) {
+      activeProductId = productId;
+      const product = products.find(p => p.id === productId);
+      if (!product) return;
+
+      document.getElementById('productDetailCover').src = product.cover;
+      document.getElementById('productDetailTitle').textContent = product.name;
+      document.getElementById('productDetailCategory').textContent = (product.cat || 'product').toUpperCase();
+      document.getElementById('productDetailMeta').textContent = `${Number(product.rating || 0).toFixed(1)}★ • ${product.reviews || 0} reviews`;
+      document.getElementById('productDetailDescription').textContent = product.description || product.short_desc || 'No description available.';
+      document.getElementById('productDetailPrice').textContent = product.price === 0 ? 'Free' : `$${product.price}`;
+      document.getElementById('productDetailOldPrice').textContent = product.old_price ? `$${product.old_price}` : '';
+
+      const actions = document.getElementById('productDetailActions');
+      actions.innerHTML = '<div style="width:100%;font-size:13px;font-weight:700;color:var(--text-secondary);letter-spacing:0.03em;text-transform:uppercase;">Purchase Options</div>';
+      if (product.price === 0 && product.file_url) {
+        actions.innerHTML += `<button class="btn btn-primary" onclick="downloadFreeProduct(${product.id})">Download Free PDF</button>`;
+      }
+      actions.innerHTML += `<button class="btn btn-primary" onclick="addToCartById(${product.id})">Add to cart</button>`;
+      actions.innerHTML += `<button class="btn btn-ghost" onclick="buyNow(${product.id})">Buy now (instant access)</button>`;
+
+      await loadProductReviews(productId);
+      document.getElementById('productModal').classList.add('open');
+    }
+
+    function closeProductModal() {
+      document.getElementById('productModal').classList.remove('open');
+    }
+
+    async function loadProductReviews(productId) {
+      const list = document.getElementById('productReviewList');
+      list.innerHTML = '<p style="color:var(--text-tertiary);">Loading reviews...</p>';
+
+      const store = getStore();
+      const reviews = (store.reviews || [])
+        .filter(r => r.product_id === Number(productId))
+        .sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
+
+      const displayReviews = reviews.length >= 5
+        ? reviews
+        : [...reviews, ...demoReviews.slice(0, 5 - reviews.length)];
+
+      list.innerHTML = displayReviews.map(r => `
+        <div class="review-item">
+          <div class="review-item-top">
+            <span>${escapeHtml(r.user_name)}</span>
+            <span>${'★'.repeat(r.rating)}${'☆'.repeat(5 - r.rating)}</span>
+          </div>
+          <p>${escapeHtml(r.comment)}</p>
+        </div>
+      `).join('');
+    }
+
+    async function submitReview() {
+      if (!activeProductId) return;
+      const nameInput = document.getElementById('reviewName');
+      const ratingInput = document.getElementById('reviewRating');
+      const commentInput = document.getElementById('reviewComment');
+
+      const user_name = (nameInput.value || currentUser?.name || '').trim();
+      const rating = Number(ratingInput.value || 5);
+      const comment = commentInput.value.trim();
+      if (!user_name) return showToast('Please provide your name');
+      if (comment.length < 5) return showToast('Review should be at least 5 characters');
+
+      const store = getStore();
+      const review = {
+        id: Number(store.nextReviewId || 1),
+        product_id: Number(activeProductId),
+        user_name,
+        rating,
+        comment,
+        created_at: nowIso()
+      };
+
+      store.reviews.push(review);
+      store.nextReviewId = review.id + 1;
+      saveStore(store);
+
+      commentInput.value = '';
+      showToast('Review submitted');
+      await loadProductReviews(activeProductId);
+      await fetchProducts();
+    }
+
+    function buyNow(productId) {
+      const product = products.find(p => p.id === productId);
+      if (!product) return;
+      handleCheckout({ id: product.id, price: product.price });
+    }
+
+    function downloadFreeProduct(productId) {
+      const product = products.find(p => p.id === productId);
+      if (!product || product.price !== 0 || !product.file_url) return showToast('Free download not available');
+      window.open(product.file_url, '_blank');
+      showToast('Free PDF download started');
+    }
+
+    function openSearch() {
+      showToast('Use categories or free books filter to browse quickly');
+    }
+
+    function scrollToSection(selector) {
+      document.querySelector(selector)?.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function scrollTo(selector) {
+      scrollToSection(selector);
+    }
+
+    function filterByCategory(slug) {
+      activeCategory = slug;
+      renderProductsGrid();
+      scrollToSection('#shop');
+      showToast(`Showing ${slug === 'all' ? 'all products' : slug}`);
+    }
+
+    function showFreeBooks() {
+      activeCategory = 'free';
+      renderProductsGrid();
+      scrollToSection('#shop');
+      showToast('Showing free eBooks with PDF downloads');
+    }
+
+    function updateAuthUI() {
+      const signInBtn = document.getElementById('signInBtn');
+      if (!signInBtn) return;
+      signInBtn.textContent = currentUser ? `Hi, ${currentUser.name}` : 'Sign In';
+    }
+
+    function handleAuthButtonClick() {
+      if (!currentUser) return openAuthModal();
+      localStorage.removeItem('authToken');
+      localStorage.removeItem('currentUser');
+      currentUser = null;
+      updateAuthUI();
+      showToast('Signed out');
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(toast._timeout);
+      toast._timeout = setTimeout(() => toast.classList.remove('show'), 2800);
+    }
+
+    function escapeHtml(value) {
+      return String(value || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    window.addEventListener('scroll', () => {
+      const nav = document.getElementById('navbar');
+      nav.classList.toggle('scrolled', window.scrollY > 60);
+    });
+
+    function animateStats() {
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (!entry.isIntersecting) return;
+          const el = entry.target;
+          const target = Number(el.dataset.count || 0);
+          let current = 0;
+          const increment = target / 80;
+          const timer = setInterval(() => {
+            current += increment;
+            if (current >= target) {
+              el.textContent = Math.floor(target).toLocaleString();
+              clearInterval(timer);
+            } else {
+              el.textContent = Math.floor(current).toLocaleString();
+            }
+          }, 12);
+          observer.unobserve(el);
+        });
+      }, { threshold: 0.5 });
+
+      document.querySelectorAll('.stat-num').forEach(el => observer.observe(el));
+    }
+
+    function splitTextElement(el, splitType = 'chars') {
+      if (!el || el.dataset.splitReady === '1') return [];
+
+      const rawText = el.textContent || '';
+      const fragment = document.createDocumentFragment();
+      const targets = [];
+
+      if (splitType === 'words') {
+        const pieces = rawText.split(/(\s+)/);
+        pieces.forEach(piece => {
+          if (!piece) return;
+          if (/\s+/.test(piece)) {
+            fragment.appendChild(document.createTextNode(piece));
+          } else {
+            const span = document.createElement('span');
+            span.className = 'split-word';
+            span.textContent = piece;
+            fragment.appendChild(span);
+            targets.push(span);
+          }
+        });
+      } else {
+        for (const ch of rawText) {
+          const span = document.createElement('span');
+          span.className = 'split-char';
+          span.textContent = ch === ' ' ? '\u00A0' : ch;
+          fragment.appendChild(span);
+          targets.push(span);
+        }
+      }
+
+      el.textContent = '';
+      el.classList.add('split-parent');
+      el.appendChild(fragment);
+      el.dataset.splitReady = '1';
+      return targets;
+    }
+
+    function runSplitTextAnimation({
+      selector,
+      splitType = 'chars',
+      delay = 35,
+      duration = 1.25,
+      ease = 'power3.out',
+      from = { opacity: 0, y: 40 },
+      to = { opacity: 1, y: 0 },
+      threshold = 0.1,
+      rootMargin = '-100px'
+    }) {
+      if (!window.gsap || !window.ScrollTrigger) return;
+      const el = document.querySelector(selector);
+      if (!el) return;
+
+      const startPct = (1 - threshold) * 100;
+      const marginMatch = /^(-?\d+(?:\.\d+)?)(px|em|rem|%)?$/.exec(rootMargin);
+      const marginValue = marginMatch ? parseFloat(marginMatch[1]) : 0;
+      const marginUnit = marginMatch ? (marginMatch[2] || 'px') : 'px';
+      const sign = marginValue === 0
+        ? ''
+        : marginValue < 0
+          ? `-=${Math.abs(marginValue)}${marginUnit}`
+          : `+=${marginValue}${marginUnit}`;
+      const start = `top ${startPct}%${sign}`;
+
+      const targets = splitTextElement(el, splitType);
+      if (!targets.length) return;
+
+      gsap.fromTo(
+        targets,
+        { ...from, force3D: true },
+        {
+          ...to,
+          duration,
+          ease,
+          stagger: delay / 1000,
+          scrollTrigger: {
+            trigger: el,
+            start,
+            once: true,
+            fastScrollEnd: true,
+            anticipatePin: 0.4
+          },
+          willChange: 'transform, opacity'
+        }
+      );
+    }
+
+    function initHomeTextAnimation() {
+      return;
+    }
+
+    function initScrollStack() {
+      const scroller = document.getElementById('scrollStackScroller');
+      if (!scroller) return;
+
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || window.innerWidth < 900) {
+        return;
+      }
+
+      const cards = Array.from(scroller.querySelectorAll('.scroll-stack-card'));
+      const endElement = scroller.querySelector('.scroll-stack-end');
+      if (!cards.length || !endElement) return;
+
+      const config = {
+        itemDistance: 100,
+        itemScale: 0.03,
+        itemStackDistance: 30,
+        stackPosition: '20%',
+        scaleEndPosition: '10%',
+        baseScale: 0.85,
+        rotationAmount: 1.2,
+        blurAmount: 0,
+      };
+
+      const parsePercentage = (value, containerHeight) => {
+        if (typeof value === 'string' && value.includes('%')) {
+          return (parseFloat(value) / 100) * containerHeight;
+        }
+        return parseFloat(value);
+      };
+
+      const calculateProgress = (scrollTop, start, end) => {
+        if (scrollTop < start) return 0;
+        if (scrollTop > end) return 1;
+        return (scrollTop - start) / (end - start);
+      };
+
+      const getElementOffset = (element) => {
+        const rect = element.getBoundingClientRect();
+        return rect.top + window.scrollY;
+      };
+
+      let cardTops = [];
+      let endTop = 0;
+      const recomputeLayout = () => {
+        cardTops = cards.map((c) => getElementOffset(c));
+        endTop = getElementOffset(endElement);
+      };
+
+      const lastTransforms = new Map();
+      let isUpdating = false;
+
+      const update = () => {
+        if (isUpdating) return;
+        isUpdating = true;
+
+        const scrollTop = window.scrollY;
+        const containerHeight = window.innerHeight;
+        const stackPositionPx = parsePercentage(config.stackPosition, containerHeight);
+        const scaleEndPositionPx = parsePercentage(config.scaleEndPosition, containerHeight);
+        const endElementTop = endTop;
+
+        cards.forEach((card, i) => {
+          const cardTop = cardTops[i];
+          const triggerStart = cardTop - stackPositionPx - config.itemStackDistance * i;
+          const triggerEnd = cardTop - scaleEndPositionPx;
+          const pinStart = cardTop - stackPositionPx - config.itemStackDistance * i;
+          const pinEnd = endElementTop - containerHeight / 2;
+
+          const scaleProgress = calculateProgress(scrollTop, triggerStart, triggerEnd);
+          const targetScale = config.baseScale + i * config.itemScale;
+          const scale = 1 - scaleProgress * (1 - targetScale);
+          const rotation = config.rotationAmount ? i * config.rotationAmount * scaleProgress : 0;
+
+          const blur = 0;
+
+          let translateY = 0;
+          const isPinned = scrollTop >= pinStart && scrollTop <= pinEnd;
+          if (isPinned) {
+            translateY = scrollTop - cardTop + stackPositionPx + config.itemStackDistance * i;
+          } else if (scrollTop > pinEnd) {
+            translateY = pinEnd - cardTop + stackPositionPx + config.itemStackDistance * i;
+          }
+
+          const newTransform = {
+            translateY: Math.round(translateY * 100) / 100,
+            scale: Math.round(scale * 1000) / 1000,
+            rotation: Math.round(rotation * 100) / 100,
+            blur: Math.round(blur * 100) / 100
+          };
+
+          const last = lastTransforms.get(i);
+          const changed = !last
+            || Math.abs(last.translateY - newTransform.translateY) > 0.1
+            || Math.abs(last.scale - newTransform.scale) > 0.001
+            || Math.abs(last.rotation - newTransform.rotation) > 0.1
+            || Math.abs(last.blur - newTransform.blur) > 0.1;
+
+          if (changed) {
+            card.style.transform = `translate3d(0, ${newTransform.translateY}px, 0) scale(${newTransform.scale}) rotate(${newTransform.rotation}deg)`;
+            card.style.filter = newTransform.blur > 0 ? `blur(${newTransform.blur}px)` : '';
+            lastTransforms.set(i, newTransform);
+          }
+        });
+
+        isUpdating = false;
+      };
+
+      cards.forEach((card, i) => {
+        if (i < cards.length - 1) card.style.marginBottom = `${config.itemDistance}px`;
+        card.style.willChange = 'transform';
+        card.style.transformOrigin = 'top center';
+        card.style.backfaceVisibility = 'hidden';
+        card.style.perspective = '1000px';
+      });
+
+      let scheduled = false;
+      const scheduleUpdate = () => {
+        if (scheduled) return;
+        scheduled = true;
+        requestAnimationFrame(() => {
+          update();
+          scheduled = false;
+        });
+      };
+
+      recomputeLayout();
+      update();
+      window.addEventListener('scroll', scheduleUpdate, { passive: true });
+      window.addEventListener('resize', () => {
+        recomputeLayout();
+        scheduleUpdate();
+      });
+    }
+
+    function initHero3D() {
+      const visual = document.getElementById('heroVisual');
+      const scene = document.getElementById('heroScene');
+      if (!visual || !scene) return;
+
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || window.innerWidth < 900) {
+        return;
+      }
+
+      let rafId = null;
+      let targetX = 0;
+      let targetY = 0;
+      let currentX = 0;
+      let currentY = 0;
+
+      const animate = () => {
+        currentX += (targetX - currentX) * 0.08;
+        currentY += (targetY - currentY) * 0.08;
+        scene.style.transform = `rotateX(${currentY}deg) rotateY(${currentX}deg) translateZ(0)`;
+
+        const dx = Math.abs(targetX - currentX);
+        const dy = Math.abs(targetY - currentY);
+        if (dx < 0.02 && dy < 0.02) {
+          rafId = null;
+          return;
+        }
+
+        rafId = requestAnimationFrame(animate);
+      };
+
+      const onMove = (event) => {
+        const rect = visual.getBoundingClientRect();
+        const px = (event.clientX - rect.left) / rect.width;
+        const py = (event.clientY - rect.top) / rect.height;
+        targetX = (px - 0.5) * 16;
+        targetY = (0.5 - py) * 12;
+        if (!rafId) animate();
+      };
+
+      const onLeave = () => {
+        targetX = 0;
+        targetY = 0;
+      };
+
+      visual.addEventListener('mousemove', onMove);
+      visual.addEventListener('mouseleave', onLeave);
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      await fetchProducts();
+      await fetchCategories();
+      updateCartUI();
+      updateAuthUI();
+      animateStats();
+      initHero3D();
+      initHomeTextAnimation();
+      initScrollStack();
+    });
+  </script>
+</body>
+</html>
